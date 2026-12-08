@@ -1,0 +1,23 @@
+# Generated portrait file containing embedded personal photograph
+my-portrait.js
+
+# Personal photograph files (kept private and never committed by accident)
+# If adding public documentation previews later, place them in a dedicated folder and negate explicitly (e.g. !docs/*.png).
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.heic
+*.bmp
+*.avif
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Optional local tooling cache
+node_modules/

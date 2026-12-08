@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Myana — ASCII | Digital Portrait Experience</title>
+  <meta name="description" content="Myana — ASCII is an interactive digital portrait experience by Myana that transforms ordinary photographs into expressive, animated ASCII artwork directly in your browser." />
+  <meta name="author" content="Myana" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="color-scheme" content="dark light" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Myana — ASCII | Digital Portrait Experience" />
+  <meta property="og:description" content="Turning Pixels Into Personality. An interactive animated ASCII portrait experience created by Myana." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Initial Loading Screen -->
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-glyph" aria-hidden="true">.:-=+*?7%8@0</div>
+      <div class="loader-brand">Myana — ASCII</div>
+      <div class="loader-tagline">Turning Pixels Into Personality.</div>
+      <div class="loader-bar" aria-hidden="true"><span class="loader-fill"></span></div>
+    </div>
+  </div>
+
+  <!-- Interactive Full-Viewport ASCII Portrait Stage -->
+  <canvas id="portrait" aria-label="Myana — ASCII interactive animated portrait rendered with ASCII characters"></canvas>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="dropzone" class="dropzone" hidden aria-hidden="true">
+    <div class="dropzone-box">
+      <span class="dropzone-eyebrow">LOCAL IMAGE PROCESSING</span>
+      <p class="dropzone-title">Drop photograph to generate ASCII portrait</p>
+      <p class="dropzone-sub">Processed locally in your browser. Nothing is uploaded.</p>
+    </div>
+  </div>
+
+  <!-- Hidden File Input (shared across Welcome & Workspace) -->
+  <input id="picker" type="file" accept="image/*" hidden />
+
+  <!-- Top Navigation & Status Header -->
+  <header id="topbar" class="topbar" data-ui-chrome>
+    <div class="topbar-left">
+      <button type="button" id="brand-btn" class="brand-btn" title="Return to introduction">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <span class="brand-name">Myana — ASCII</span>
+      </button>
+      <span id="status-pill" class="status-pill">PREVIEW</span>
+    </div>
+    <nav class="topbar-nav" aria-label="Primary navigation">
+      <button type="button" id="nav-workspace" class="nav-btn">Workspace</button>
+      <button type="button" id="nav-controls" class="nav-btn" aria-expanded="false" aria-controls="controls-panel">Controls</button>
+      <button type="button" id="nav-about" class="nav-btn" aria-expanded="false" aria-controls="about-panel">About</button>
+      <label for="picker" class="nav-btn nav-btn-upload" tabindex="0" role="button" aria-label="Upload a photograph">
+        <span>Upload<span class="hide-xs"> Photo</span></span>
+      </label>
+    </nav>
+  </header>
+
+  <!-- Welcome / Landing Experience -->
+  <main id="welcome" class="welcome" hidden data-ui-chrome>
+    <section class="welcome-card" aria-labelledby="welcome-title">
+      <div class="welcome-eyebrow">INTERACTIVE ANIMATED ASCII PORTRAIT</div>
+      <h1 id="welcome-title">Myana — ASCII</h1>
+      <p class="welcome-tagline">Turning Pixels Into Personality.</p>
+      <p class="welcome-desc">
+        Transform ordinary photographs into living, breathing ASCII artwork. Built with native HTML5 Canvas and real-time luminance mapping — processed privately on your device.
+      </p>
+      <div class="welcome-actions">
+        <label for="picker" class="btn btn-primary" tabindex="0" role="button">
+          Create Your Portrait
+        </label>
+        <button type="button" id="explore-btn" class="btn btn-secondary">
+          Explore Experience
+        </button>
+      </div>
+      <p class="welcome-hint">
+        Drop any photograph anywhere on the stage · Move cursor to guide gaze · Click to ripple
+      </p>
+    </section>
+  </main>
+
+  <!-- Bottom Chrome Stack (prevents overlap across all viewports) -->
+  <div class="bottom-chrome">
+    <!-- Interactive Toast / Calibration Guidance -->
+    <div id="toast" class="toast" hidden data-ui-chrome role="status" aria-live="polite"></div>
+
+    <!-- Portrait Workspace Floating Control Dock -->
+    <div id="workspace-dock" class="workspace-dock" hidden data-ui-chrome aria-label="Portrait workspace controls">
+      <div class="dock-inner">
+        <label for="picker" class="dock-btn dock-btn-primary" tabindex="0" role="button" title="Choose a photograph">
+          <span>Upload</span>
+        </label>
+        <button type="button" id="btn-replay" class="dock-btn" title="Replay reveal animation (R)">
+          <span>Replay</span>
+          <kbd>R</kbd>
+        </button>
+        <button type="button" id="btn-calib" class="dock-btn" title="Calibrate eyes and chin (C)">
+          <span>Calibrate</span>
+          <kbd>C</kbd>
+        </button>
+        <button type="button" id="btn-debug" class="dock-btn" aria-pressed="false" title="Toggle debug geometry overlay (D)">
+          <span>Debug</span>
+          <kbd>D</kbd>
+        </button>
+        <button type="button" id="btn-theme" class="dock-btn" title="Switch Dark / Paper theme (T)">
+          <span id="theme-label">Dark</span>
+          <kbd>T</kbd>
+        </button>
+        <button type="button" id="btn-controls" class="dock-btn" aria-expanded="false" aria-controls="controls-panel" title="Open engine animation controls">
+          <span>Tune</span>
+        </button>
+        <button type="button" id="btn-export" class="dock-btn" title="Export current frame as PNG (S)">
+          <span>Export PNG</span>
+          <kbd>S</kbd>
+        </button>
+      </div>
+    </div>
+
+    <!-- Minimal Architectural Footer -->
+    <footer id="site-footer" class="site-footer" data-ui-chrome>
+      <div class="footer-left">
+        <span class="footer-brand">Myana — ASCII</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span class="footer-tagline">Turning Pixels Into Personality.</span>
+      </div>
+      <div class="footer-right">
+        <span>Created by Myana</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>&copy; 2026</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Engine Animation Controls Panel -->
+  <aside id="controls-panel" class="side-panel" hidden data-ui-chrome aria-labelledby="controls-title">
+    <div class="panel-header">
+      <div>
+        <div class="panel-eyebrow">ENGINE PARAMETERS</div>
+        <h2 id="controls-title">Animation Controls</h2>
+      </div>
+      <div class="panel-header-actions">
+        <button type="button" id="btn-reset-controls" class="text-btn">Reset</button>
+        <button type="button" id="btn-close-controls" class="icon-btn" aria-label="Close controls panel">✕</button>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <div class="telemetry-row" id="telemetry-info">
+        <span id="telemetry-source">Source: Sample Studio Portrait</span>
+        <span id="telemetry-grid">Grid: —</span>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="ctrl-breathing">Breathing Intensity</label>
+          <output id="val-breathing" for="ctrl-breathing">100%</output>
+        </div>
+        <input id="ctrl-breathing" type="range" min="0" max="200" step="5" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="ctrl-hair">Hair Movement</label>
+          <output id="val-hair" for="ctrl-hair">100%</output>
+        </div>
+        <input id="ctrl-hair" type="range" min="0" max="200" step="5" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="ctrl-wind">Wind Intensity</label>
+          <output id="val-wind" for="ctrl-wind">100%</output>
+        </div>
+        <input id="ctrl-wind" type="range" min="0" max="250" step="5" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="ctrl-density">Character Density</label>
+          <output id="val-density" for="ctrl-density">100%</output>
+        </div>
+        <input id="ctrl-density" type="range" min="60" max="150" step="5" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="ctrl-brightness">ASCII Brightness</label>
+          <output id="val-brightness" for="ctrl-brightness">100%</output>
+        </div>
+        <input id="ctrl-brightness" type="range" min="60" max="150" step="5" value="100" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label for="ctrl-glow">Glow Intensity</label>
+          <output id="val-glow" for="ctrl-glow">100%</output>
+        </div>
+        <input id="ctrl-glow" type="range" min="0" max="200" step="5" value="100" />
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-row" for="ctrl-eye-tracking">
+          <span>Eye Tracking</span>
+          <input id="ctrl-eye-tracking" type="checkbox" checked />
+        </label>
+        <label class="toggle-row" for="ctrl-bg-animation">
+          <span>Background Animation</span>
+          <input id="ctrl-bg-animation" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="panel-actions-grid">
+        <button type="button" id="panel-calib-btn" class="panel-action-btn">Calibrate Eyes &amp; Chin (C)</button>
+        <button type="button" id="panel-sample-btn" class="panel-action-btn">Load Sample Preview</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- About Myana — ASCII Panel -->
+  <aside id="about-panel" class="side-panel" hidden data-ui-chrome aria-labelledby="about-title">
+    <div class="panel-header">
+      <div>
+        <div class="panel-eyebrow">PROJECT DOSSIER</div>
+        <h2 id="about-title">About Myana — ASCII</h2>
+      </div>
+      <button type="button" id="btn-close-about" class="icon-btn" aria-label="Close about panel">✕</button>
+    </div>
+
+    <div class="panel-body about-body">
+      <p>
+        <strong>Myana — ASCII</strong> is an interactive digital portrait experiment that transforms ordinary photographs into animated ASCII artwork.
+      </p>
+      <p>
+        Built using native JavaScript and HTML Canvas, the experience combines image processing, character mapping and custom animation techniques to create expressive digital portraits.
+      </p>
+      <p class="about-creator">Created by Myana.</p>
+
+      <div class="about-block">
+        <h3>Privacy &amp; Local Processing</h3>
+        <p>
+          Every photograph is decoded and converted directly inside your browser using the File API and Canvas 2D. No images are uploaded to any server or third-party service.
+        </p>
+      </div>
+
+      <div class="about-block">
+        <h3>Keyboard Shortcuts</h3>
+        <dl class="shortcut-list">
+          <div><dt><kbd>C</kbd></dt><dd>Configure eyes and chin</dd></div>
+          <div><dt><kbd>D</kbd></dt><dd>Toggle debug geometry overlay</dd></div>
+          <div><dt><kbd>T</kbd></dt><dd>Switch Dark / Paper theme</dd></div>
+          <div><dt><kbd>S</kbd></dt><dd>Save portrait as PNG</dd></div>
+          <div><dt><kbd>R</kbd></dt><dd>Replay reveal animation</dd></div>
+          <div><dt><kbd>ESC</kbd></dt><dd>Cancel calibration / close panel</dd></div>
+        </dl>
+      </div>
+
+      <div class="about-block about-meta">
+        <span>Technology: HTML5 · CSS3 · Vanilla JS · Canvas API</span>
+        <span>Open Source · MIT License (built upon Animated ASCII Portrait)</span>
+      </div>
+    </div>
+  </aside>
+
+  <script src="portrait.js"></script>
+  <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
+  <script src="my-portrait.js" onerror="this.remove()"></script>
+  <script src="animated-ascii.js"></script>
+</body>
+</html>
